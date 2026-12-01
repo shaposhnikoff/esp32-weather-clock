@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>EN</b> | <a href="README.ru.md">RU</a>
+  <b>EN</b> | <a href="README.ru.md">RU</a> | <a href="README.ua.md">UA</a>
   &nbsp;·&nbsp; <a href="#hardware">Hardware</a>
   &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
   &nbsp;·&nbsp; <a href="#configuration">Configuration</a>
