@@ -4,7 +4,7 @@ PIO ?= uv run pio
 CJSON_DIR ?= $(HOME)/.platformio/packages/framework-espidf/components/json/cJSON
 PORT_ARG = $(if $(PORT),--port "$(PORT)",)
 
-.PHONY: help validate build deploy monitor ports clean test test-network test-weather lint preview verify-build
+.PHONY: help validate build deploy monitor ports clean test test-network test-weather test-words lint preview verify-build
 help:
 	@printf '%s\n' \
 	  'make validate CONFIG=clock.config.toml' \
@@ -27,6 +27,7 @@ test:
 	uv run pytest
 	$(MAKE) test-network
 	$(MAKE) test-weather
+	$(MAKE) test-words
 test-network:
 	uv run python -m tools.clockctl generate clock.config.example.toml .pio/generated/clock_config.h
 	mkdir -p .pio/native
@@ -40,12 +41,18 @@ test-weather:
 	  tests/native/weather_test.c src/clock_weather_parse.c "$(CJSON_DIR)/cJSON.c" \
 	  -lm -o .pio/native/weather_test
 	.pio/native/weather_test
+test-words:
+	mkdir -p .pio/native
+	$(CC) -std=c11 -Wall -Wextra -Werror -Isrc \
+	  tests/native/words_test.c src/clock_words.c src/clock_sun.c -lm -o .pio/native/words_test
+	.pio/native/words_test
 lint:
 	uv run ruff check tools/clockctl.py tools/config.py tools/timezone.py tools/verify_build.py tests
 preview:
 	$(PIO) pkg exec -p tool-cmake -c "cmake -S tools/preview -B .pio/preview"
 	$(PIO) pkg exec -p tool-cmake -c "cmake --build .pio/preview --target clock_preview -j 8"
 	mkdir -p .pio/preview/frames
-	cd .pio/preview/frames && ../clock_preview && ../clock_preview analog
+	cd .pio/preview/frames && ../clock_preview && ../clock_preview analog && \
+	  ../clock_preview calendar && ../clock_preview poster && ../clock_preview terminal
 verify-build:
 	uv run python -m tools.verify_build

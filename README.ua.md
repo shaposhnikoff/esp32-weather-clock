@@ -35,6 +35,7 @@
 
 - Великі цифри ГГ:ХХ (Barlow Condensed Light, 448 px) і нерухома помаранчева двокрапка.
 - Аналоговий циферблат на вибір (`face = "analog"`): прямокутний циферблат на весь екран під верхнім рядком, годинна, хвилинна й помаранчева секундна стрілки в тій самій палітрі. Нижньої шкали й лічильника секунд у цьому режимі немає.
+- Три текстові циферблати: `calendar` (листок відривного календаря зі сходом, заходом і тривалістю дня, обчисленими за координатами з конфігурації, та часом цифрами й словами «як кажуть»), `poster` (час словами великими літерами, разом із секундами) і `terminal` (сеанс у консолі: `date`, великий годинник `watch` і погода). Слова мовою з `locale`: російською, українською або англійською.
 - Шкала секунд із 60 поділок: на секунді N рівно N поділок помаранчеві, а на :00 шкала очищається. Праворуч окремий лічильник секунд.
 - Локалізовані день тижня й дата: російською, українською або англійською.
 - Поточна температура й опис погоди від [Open-Meteo](https://open-meteo.com/) (описи англійською).
@@ -54,7 +55,12 @@
     <td align="center"><img src="docs/screenshots/flip-lower.png" alt="Перегортання години, нижня фаза" width="400"><br><sub>Перегортання години, нижня фаза</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/clock-analog.png" alt="Аналоговий циферблат" width="400"><br><sub>Аналоговий циферблат (<code>face = "analog"</code>)</sub></td>
+    <td align="center"><img src="docs/screenshots/clock-analog.png" alt="Аналоговий циферблат" width="400"><br><sub><code>face = "analog"</code></sub></td>
+    <td align="center"><img src="docs/screenshots/clock-calendar.png" alt="Відривний календар" width="400"><br><sub><code>face = "calendar"</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/clock-poster.png" alt="Плакат" width="400"><br><sub><code>face = "poster"</code></sub></td>
+    <td align="center"><img src="docs/screenshots/clock-terminal.png" alt="Термінал" width="400"><br><sub><code>face = "terminal"</code></sub></td>
   </tr>
 </table>
 
@@ -107,7 +113,7 @@ make monitor PORT=/dev/cu.usbmodem21211201
 | `time` | `ntp_servers`: 1..3 хости; `sync_interval_seconds`: 60..86400 |
 | `time` | `timezone`: `Europe/Kyiv`, `Etc/UTC` або `UTC`; `format`: `24h` або `12h` |
 | `time` | `locale`: `ru_RU`, `uk_UA` або `en_US`; визначає мову дня тижня й місяця |
-| `display` | `brightness`: ціле число 0..100; автоматичного вимкнення екрана немає. `face`: `digital` (типово) або `analog` |
+| `display` | `brightness`: ціле число 0..100; автоматичного вимкнення екрана немає. `face`: `digital` (типово), `analog`, `calendar`, `poster` або `terminal` |
 | `weather` | `latitude`: -90..90; `longitude`: -180..180 |
 | `weather` | `update_seconds`: 60..86400; `request_timeout_ms`: 1000..60000 |
 | `weather` | `stale_after_seconds`: 60..604800 |
@@ -142,6 +148,8 @@ src/
   board.c                панель, скидання через I2C/CH422G і підсвічування
   network_time.c         фонове перепідключення Wi-Fi і NTP
   clock_ui.c, flip_digit.c   цифровий циферблат і перегортання години
+  clock_faces.c          calendar, poster, terminal
+  clock_words.c, clock_sun.c числа словами та фрази; схід і захід сонця
   clock_weather*.c       HTTPS-задача погоди й обмежений розбір JSON
   fonts/                 згенеровані шрифти LVGL та їхні ліцензії OFL
 tools/

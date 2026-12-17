@@ -35,6 +35,7 @@
 
 - Large HH:MM digits (Barlow Condensed Light, 448 px) with a fixed orange colon.
 - Optional analog face (`face = "analog"`): a rectangular dial across the whole screen below the top row, with hour, minute and orange second hands in the same palette. The bottom seconds scale and counter are not shown.
+- Three text faces: `calendar` (a tear-off calendar page with sunrise, sunset and day length computed from the configured coordinates, plus the time in figures and in colloquial words), `poster` (the time spelled out in large capitals, seconds included) and `terminal` (a shell session with `date`, a large `watch` clock and the weather). Words follow `locale`: Russian, Ukrainian or English.
 - 60-mark seconds scale: at second N exactly N marks are orange, and the scale clears at :00. A separate seconds counter sits on the right.
 - Localized weekday and date: Russian, Ukrainian or English.
 - Current temperature and weather description from [Open-Meteo](https://open-meteo.com/) (descriptions are in English).
@@ -54,7 +55,12 @@
     <td align="center"><img src="docs/screenshots/flip-lower.png" alt="Hour flip, lower phase" width="400"><br><sub>Hour flip, lower phase</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/clock-analog.png" alt="Analog face" width="400"><br><sub>Analog face (<code>face = "analog"</code>)</sub></td>
+    <td align="center"><img src="docs/screenshots/clock-analog.png" alt="Analog face" width="400"><br><sub><code>face = "analog"</code></sub></td>
+    <td align="center"><img src="docs/screenshots/clock-calendar.png" alt="Calendar face" width="400"><br><sub><code>face = "calendar"</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/clock-poster.png" alt="Poster face" width="400"><br><sub><code>face = "poster"</code></sub></td>
+    <td align="center"><img src="docs/screenshots/clock-terminal.png" alt="Terminal face" width="400"><br><sub><code>face = "terminal"</code></sub></td>
   </tr>
 </table>
 
@@ -107,7 +113,7 @@ All application parameters live in `clock.config.toml` (start from [clock.config
 | `time` | `ntp_servers`: 1..3 hosts; `sync_interval_seconds`: 60..86400 |
 | `time` | `timezone`: `Europe/Kyiv`, `Etc/UTC` or `UTC`; `format`: `24h` or `12h` |
 | `time` | `locale`: `ru_RU`, `uk_UA` or `en_US`; controls weekday and month text |
-| `display` | `brightness`: integer 0..100; no automatic screen timeout. `face`: `digital` (default) or `analog` |
+| `display` | `brightness`: integer 0..100; no automatic screen timeout. `face`: `digital` (default), `analog`, `calendar`, `poster` or `terminal` |
 | `weather` | `latitude`: -90..90; `longitude`: -180..180 |
 | `weather` | `update_seconds`: 60..86400; `request_timeout_ms`: 1000..60000 |
 | `weather` | `stale_after_seconds`: 60..604800 |
@@ -141,7 +147,9 @@ src/
   main.c                 startup and LVGL loop
   board.c                panel, I2C/CH422G reset and backlight
   network_time.c         background Wi-Fi reconnect and NTP
-  clock_ui.c, flip_digit.c   digital face and hour flip
+  clock_ui.c, flip_digit.c   face selection, digital and analog faces, hour flip
+  clock_faces.c          calendar, poster and terminal faces
+  clock_words.c, clock_sun.c number words and phrases; sunrise and sunset
   clock_weather*.c       HTTPS weather worker and bounded JSON parsing
   fonts/                 generated LVGL fonts and their OFL licenses
 tools/

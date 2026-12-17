@@ -35,6 +35,7 @@
 
 - Крупные цифры ЧЧ:ММ (Barlow Condensed Light, 448 px) и неподвижное оранжевое двоеточие.
 - Аналоговый циферблат по выбору (`face = "analog"`): прямоугольный циферблат на весь экран под верхней строкой, часовая, минутная и оранжевая секундная стрелки в той же палитре. Нижней шкалы и счётчика секунд в этом режиме нет.
+- Три текстовых циферблата: `calendar` (листок отрывного календаря с восходом, закатом и долготой дня, рассчитанными по координатам из конфига, и временем цифрами и словами «как говорят»), `poster` (время прописью крупными буквами, вместе с секундами) и `terminal` (сеанс в консоли: `date`, крупные часы `watch` и погода). Слова на языке из `locale`: русском, украинском или английском.
 - Шкала из 60 делений: на секунде N ровно N делений оранжевые, на :00 шкала очищается. Справа отдельный счётчик секунд.
 - День недели и дата на русском, украинском или английском.
 - Текущая температура и описание погоды от [Open-Meteo](https://open-meteo.com/) (описания на английском).
@@ -54,7 +55,12 @@
     <td align="center"><img src="docs/screenshots/flip-lower.png" alt="Перелистывание часа, нижняя фаза" width="400"><br><sub>Перелистывание часа, нижняя фаза</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/clock-analog.png" alt="Аналоговый циферблат" width="400"><br><sub>Аналоговый циферблат (<code>face = "analog"</code>)</sub></td>
+    <td align="center"><img src="docs/screenshots/clock-analog.png" alt="Аналоговый циферблат" width="400"><br><sub><code>face = "analog"</code></sub></td>
+    <td align="center"><img src="docs/screenshots/clock-calendar.png" alt="Отрывной календарь" width="400"><br><sub><code>face = "calendar"</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/clock-poster.png" alt="Плакат" width="400"><br><sub><code>face = "poster"</code></sub></td>
+    <td align="center"><img src="docs/screenshots/clock-terminal.png" alt="Терминал" width="400"><br><sub><code>face = "terminal"</code></sub></td>
   </tr>
 </table>
 
@@ -107,7 +113,7 @@ make monitor PORT=/dev/cu.usbmodem21211201
 | `time` | `ntp_servers`: 1..3 хоста; `sync_interval_seconds`: 60..86400 |
 | `time` | `timezone`: `Europe/Kyiv`, `Etc/UTC` или `UTC`; `format`: `24h` или `12h` |
 | `time` | `locale`: `ru_RU`, `uk_UA` или `en_US`; язык дня недели и месяца |
-| `display` | `brightness`: целое 0..100; автоматического отключения экрана нет. `face`: `digital` (по умолчанию) или `analog` |
+| `display` | `brightness`: целое 0..100; автоматического отключения экрана нет. `face`: `digital` (по умолчанию), `analog`, `calendar`, `poster` или `terminal` |
 | `weather` | `latitude`: -90..90; `longitude`: -180..180 |
 | `weather` | `update_seconds`: 60..86400; `request_timeout_ms`: 1000..60000 |
 | `weather` | `stale_after_seconds`: 60..604800 |
@@ -142,6 +148,8 @@ src/
   board.c                панель, сброс через I2C/CH422G и подсветка
   network_time.c         фоновое переподключение Wi-Fi и NTP
   clock_ui.c, flip_digit.c   циферблат и перелистывание часа
+  clock_faces.c          calendar, poster, terminal
+  clock_words.c, clock_sun.c числа словами и фразы; восход и закат
   clock_weather*.c       HTTPS-задача погоды и ограниченный разбор JSON
   fonts/                 сгенерированные шрифты LVGL и их лицензии OFL
 tools/
