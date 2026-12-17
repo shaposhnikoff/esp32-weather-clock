@@ -8,6 +8,9 @@ file(GLOB CLOCK_FONTS "${CLOCK_ROOT}/src/fonts/*.c")
 add_executable(clock_preview
     main.c
     "${CLOCK_ROOT}/src/clock_ui.c"
+    "${CLOCK_ROOT}/src/clock_faces.c"
+    "${CLOCK_ROOT}/src/clock_words.c"
+    "${CLOCK_ROOT}/src/clock_sun.c"
     "${CLOCK_ROOT}/src/flip_digit.c"
     ${CLOCK_FONTS}
 )

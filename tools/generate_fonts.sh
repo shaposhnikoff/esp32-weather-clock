@@ -29,3 +29,6 @@ for (const path of process.argv.slice(1)) {
   fs.writeFileSync(path, fs.readFileSync(path, "utf8").trimEnd() + "\n");
 }
 ' src/fonts/clock_*.c
+
+# Fonts for the calendar, poster and terminal faces.
+sh tools/generate_face_fonts.sh

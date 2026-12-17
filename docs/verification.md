@@ -31,6 +31,19 @@ excludes that temporary Git metadata and verifies the actual firmware source.
   and counter, the minute rollover and hands at local midnight.
 - The firmware has not been built or flashed with `face = "analog"` yet.
 
+## Calendar, poster and terminal faces, December 17, 2026
+
+- make test (Python part): 45 tests passed, including `display.face` values
+  emitted as `CLOCK_FACE` 0..4. Ruff passed.
+- make test-words: number words and unit agreement in ru/uk/en, colloquial
+  phrases (including midnight, noon, quarter, half and "без/за"), UTF-8
+  upper case, and sunrise/sunset for Kyiv on 17 December and 21 June within
+  a few minutes of published times, plus a polar night.
+- Native preview: each new face renders before NTP, at 11:24:42 in Russian,
+  and in Ukrainian and English; an unchanged time causes no redraw; a new
+  second redraws the poster and terminal and leaves the calendar untouched.
+- The firmware has not been built or flashed with these faces yet.
+
 ## Screenshots
 
 All images are deterministic captures of the actual LVGL software renderer

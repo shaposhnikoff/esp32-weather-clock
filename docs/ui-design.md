@@ -63,3 +63,47 @@ square with a 6 x 6 background-coloured centre, echoing the digital colon.
 Hands are hidden until NTP time arrives, and they update on any change of
 the displayed time, not only on a new second. The face ignores the
 12/24-hour setting.
+
+# Text faces
+
+`face = "calendar"`, `"poster"` and `"terminal"` in `[display]`. Words,
+weekdays and month names follow `locale` (Russian, Ukrainian or English);
+the number words, unit agreement and colloquial phrases live in
+`src/clock_words.c` and are covered by `make test-words`. Each label is only
+rewritten when its text changes, so an unchanged frame draws nothing.
+
+## Calendar
+
+A paper page (#ECE8E0, 420 x 536 at 40,32, radius 6) with two 14 px binder
+holes. On the page: the month name in 32 px Roboto Condensed Bold, #B8431A
+(4.8:1 on the paper); the day of the month in PT Serif Bold 250
+(`clock_serif_250`, digits only); the weekday; a rule; sunrise, sunset and
+day length in 20 px bold (`clock_label_20`) in #5A5853. Sunrise and sunset
+come from `src/clock_sun.c` (the "Almanac for Computers" equation, about two
+minutes accurate) for the configured weather coordinates and the local UTC
+offset, recalculated once per date. Polar days and nights show `--:--`.
+
+Right of the page: HH and MM in Barlow Condensed Light 200
+(`clock_digits_200`) with two 20 px accent dots as the colon, the colloquial
+phrase in Roboto Condensed Light 36 (`clock_words_36`, e.g. "двадцать четыре
+минуты двенадцатого", "пів на другу", "quarter to nine") and the weather.
+The face shows minutes only, so a new second changes nothing on screen.
+
+## Poster
+
+The shared top row, then a stack: hour words in Roboto Condensed Black
+(the largest of 120, 92 and 72 px that fits 924 px), the hour unit in Light
+72 in the accent colour, minute words, the minute unit, and the seconds in
+words in 32 px bold #5A5853. Each step is 88 % of the line height. The
+poster fonts hold only the capitals, space, hyphen and apostrophe used by the
+three languages.
+
+## Terminal
+
+JetBrains Mono. Prompts `clock@esp32:~$` are recoloured labels (accent user
+and host, warm white `~`, grey command). `date` prints the local date with
+the zone abbreviation from `strftime("%Z")`; `watch` shows HH:MM in JetBrains
+Mono Bold 150 with `:SS` in #3A3936; `weather` prints the temperature and the
+Open-Meteo condition in lower case. The last prompt has a 16 x 30 block cursor
+that is shown on even seconds.
+

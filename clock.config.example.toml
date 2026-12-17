@@ -16,7 +16,7 @@ locale = "ru_RU" # ru_RU, uk_UA, or en_US
 
 [display]
 brightness = 80 # Integer percentage, 0..100
-face = "digital" # digital or analog
+face = "digital" # digital, analog, calendar, poster or terminal
 
 [weather]
 # Kyiv: the default location from the weather project.

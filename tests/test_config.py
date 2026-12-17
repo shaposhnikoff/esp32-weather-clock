@@ -119,7 +119,7 @@ def test_header_changes_only_when_configuration_changes(tmp_path: Path) -> None:
     write_header(load_config(config_path), header)
     assert header.read_bytes() != original
     assert b"#define CLOCK_BRIGHTNESS 37" in header.read_bytes()
-    assert b"#define CLOCK_FACE_ANALOG 0" in header.read_bytes()
+    assert b"#define CLOCK_FACE 0" in header.read_bytes()
     assert header.stat().st_mode & 0o777 == 0o600
 
 
@@ -188,9 +188,19 @@ def test_invalid_weather_parameters_are_rejected(tmp_path: Path, before: str, af
     assert "weather." in result.output
 
 
-def test_face_selects_analog_and_defaults_to_digital(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("face", "number"),
+    [("digital", 0), ("analog", 1), ("calendar", 2), ("poster", 3), ("terminal", 4)],
+)
+def test_face_is_emitted_as_its_enum_value(tmp_path: Path, face: str, number: int) -> None:
     config = tmp_path / "clock.toml"
-    config.write_text(EXAMPLE.replace('face = "digital"', 'face = "analog"'))
-    assert "#define CLOCK_FACE_ANALOG 1" in render_header(load_config(config))
-    config.write_text(EXAMPLE.replace('face = "digital" # digital or analog\n', ""))
-    assert "#define CLOCK_FACE_ANALOG 0" in render_header(load_config(config))
+    config.write_text(EXAMPLE.replace('face = "digital"', f'face = "{face}"'))
+    assert f"#define CLOCK_FACE {number}" in render_header(load_config(config))
+
+
+def test_face_defaults_to_digital(tmp_path: Path) -> None:
+    config = tmp_path / "clock.toml"
+    config.write_text(
+        EXAMPLE.replace('face = "digital" # digital, analog, calendar, poster or terminal\n', "")
+    )
+    assert "#define CLOCK_FACE 0" in render_header(load_config(config))
