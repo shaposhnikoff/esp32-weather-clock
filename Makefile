@@ -46,6 +46,6 @@ preview:
 	$(PIO) pkg exec -p tool-cmake -c "cmake -S tools/preview -B .pio/preview"
 	$(PIO) pkg exec -p tool-cmake -c "cmake --build .pio/preview --target clock_preview -j 8"
 	mkdir -p .pio/preview/frames
-	cd .pio/preview/frames && ../clock_preview
+	cd .pio/preview/frames && ../clock_preview && ../clock_preview analog
 verify-build:
 	uv run python -m tools.verify_build

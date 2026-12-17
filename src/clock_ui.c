@@ -1,11 +1,18 @@
 #include "clock_ui.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include "flip_digit.h"
 #include "fonts/clock_fonts.h"
 #include "lvgl.h"
 
+enum { DIAL_X = 512, DIAL_Y = 302 };
+
 static flip_digit_t *digits[4];
+static bool analog_face;
+static long previous_hand_time = -1;
+static lv_obj_t *hands[4];
+static lv_point_t hand_points[4][2], dial_points[60][2];
 static lv_obj_t *weekday_label, *date_label, *weather_label, *seconds_label;
 static lv_obj_t *ticks[60], *signal_bars[3];
 static bool previously_valid;
@@ -41,7 +48,69 @@ static lv_obj_t *label(lv_obj_t *parent, int x, int y, unsigned color)
     lv_obj_set_style_text_color(object, lv_color_hex(color), 0);
     return object;
 }
-void clock_ui_init(int width, int height)
+static lv_obj_t *segment(lv_obj_t *parent, int width, unsigned color, bool rounded)
+{
+    lv_obj_t *object = lv_line_create(parent);
+    lv_obj_remove_style_all(object);
+    lv_obj_set_style_line_width(object, width, 0);
+    lv_obj_set_style_line_color(object, lv_color_hex(color), 0);
+    lv_obj_set_style_line_rounded(object, rounded, 0);
+    lv_obj_clear_flag(object, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    return object;
+}
+/* Radial segment from radius r1 to r2 at an angle in degrees clockwise from 12.
+ * The object is placed at the segment's bounding box so a moving hand only
+ * invalidates the area it actually covers. */
+static void radial(lv_obj_t *object, lv_point_t points[2], float degrees, float r1, float r2)
+{
+    float angle = degrees * 3.14159265f / 180.0f, s = sinf(angle), c = cosf(angle);
+    int x1 = (int)lroundf(DIAL_X + r1 * s), y1 = (int)lroundf(DIAL_Y - r1 * c);
+    int x2 = (int)lroundf(DIAL_X + r2 * s), y2 = (int)lroundf(DIAL_Y - r2 * c);
+    int left = x1 < x2 ? x1 : x2, top = y1 < y2 ? y1 : y2;
+    points[0].x = x1 - left; points[0].y = y1 - top;
+    points[1].x = x2 - left; points[1].y = y2 - top;
+    lv_obj_set_pos(object, left + offset_x, top + offset_y);
+    lv_line_set_points(object, points, 2);
+}
+static void analog_init(lv_obj_t *screen)
+{
+    for (int i = 0; i < 60; ++i) {
+        bool quarter = i % 15 == 0, major = i % 5 == 0;
+        lv_obj_t *tick = segment(screen, quarter ? 8 : major ? 6 : 3,
+                                 quarter ? 0xFF6A2E : major ? 0xECE8E0 : 0x3A3936, false);
+        radial(tick, dial_points[i], i * 6.0f, quarter ? 168 : major ? 176 : 190, 200);
+    }
+    static const char *const numerals[] = {"12", "3", "6", "9"};
+    for (int i = 0; i < 4; ++i) {
+        lv_obj_t *numeral = label(screen, 0, 0, 0x7C7A76);
+        lv_label_set_text(numeral, numerals[i]);
+        float angle = i * 3.14159265f / 2.0f;
+        lv_obj_align(numeral, LV_ALIGN_CENTER, (int)lroundf(146 * sinf(angle)),
+                     DIAL_Y - 300 - (int)lroundf(146 * cosf(angle)));
+    }
+    hands[0] = segment(screen, 14, 0xECE8E0, true);
+    hands[1] = segment(screen, 8, 0xECE8E0, true);
+    hands[2] = segment(screen, 3, 0xFF6A2E, false);
+    hands[3] = segment(screen, 8, 0xFF6A2E, false);
+    rectangle(screen, DIAL_X - 9, DIAL_Y - 9, 18, 18, 0xFF6A2E);
+    rectangle(screen, DIAL_X - 3, DIAL_Y - 3, 6, 6, 0x0B0B0C);
+}
+static void analog_update(const struct tm *local_time, bool valid)
+{
+    for (int i = 0; i < 4; ++i) {
+        if (valid) lv_obj_clear_flag(hands[i], LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(hands[i], LV_OBJ_FLAG_HIDDEN);
+    }
+    if (!valid) return;
+    float second = local_time->tm_sec;
+    float minute = local_time->tm_min + second / 60.0f;
+    float hour = local_time->tm_hour % 12 + minute / 60.0f;
+    radial(hands[0], hand_points[0], hour * 30.0f, -22, 108);
+    radial(hands[1], hand_points[1], minute * 6.0f, -26, 172);
+    radial(hands[2], hand_points[2], second * 6.0f, -40, 182);
+    radial(hands[3], hand_points[3], second * 6.0f, -32, -52);
+}
+void clock_ui_init(int width, int height, bool analog)
 {
     offset_x = (width - 1024) / 2;
     offset_y = (height - 600) / 2;
@@ -50,12 +119,17 @@ void clock_ui_init(int width, int height)
     lv_obj_set_style_bg_color(screen, lv_color_hex(0x0B0B0C), 0);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
-    for (int i = 0; i < 4; ++i) {
-        lv_area_t bounds = {.x1 = 0, .y1 = 146 + offset_y};
-        digits[i] = flip_digit_create(screen, &bounds);
+    analog_face = analog;
+    if (analog) {
+        analog_init(screen);
+    } else {
+        for (int i = 0; i < 4; ++i) {
+            lv_area_t bounds = {.x1 = 0, .y1 = 146 + offset_y};
+            digits[i] = flip_digit_create(screen, &bounds);
+        }
+        rectangle(screen, 558, 242, 29, 40, 0xFF6A2E);
+        rectangle(screen, 558, 371, 29, 40, 0xFF6A2E);
     }
-    rectangle(screen, 558, 242, 29, 40, 0xFF6A2E);
-    rectangle(screen, 558, 371, 29, 40, 0xFF6A2E);
     weekday_label = label(screen, 56, 44, 0xECE8E0);
     lv_obj_set_style_text_letter_space(weekday_label, 4, 0);
     date_label = label(screen, 173, 44, 0x7C7A76);
@@ -107,12 +181,19 @@ void clock_ui_update(const struct tm *local_time, bool valid, bool format_24h, c
     } else if (previously_valid) {
         lv_label_set_text(weekday_label, ""); lv_label_set_text(date_label, "");
     }
-    int x = 530 - flip_digit_width(value[0]) - flip_digit_width(value[1]);
-    for (int i = 0; i < 4; ++i) {
-        if (i == 2) x = 613;
-        flip_digit_position(digits[i], x + offset_x, 146 + offset_y);
-        flip_digit_set(digits[i], value[i], valid && previously_valid && i < 2);
-        x += flip_digit_width(value[i]) + (i == 2 ? 13 : 0);
+    if (!analog_face) {
+        int x = 530 - flip_digit_width(value[0]) - flip_digit_width(value[1]);
+        for (int i = 0; i < 4; ++i) {
+            if (i == 2) x = 613;
+            flip_digit_position(digits[i], x + offset_x, 146 + offset_y);
+            flip_digit_set(digits[i], value[i], valid && previously_valid && i < 2);
+            x += flip_digit_width(value[i]) + (i == 2 ? 13 : 0);
+        }
+    }
+    long hand_time = valid ? (local_time->tm_hour % 12) * 3600L + local_time->tm_min * 60L + second : -1;
+    if (analog_face && hand_time != previous_hand_time) {
+        analog_update(local_time, valid);
+        previous_hand_time = hand_time;
     }
     if (second != previous_second) {
         char text[4] = "--";

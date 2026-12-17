@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,7 +58,62 @@ static void capture(const char *name)
     }
 }
 
-int main(void)
+static void assert_bar(int lit)
+{
+    lv_color_t orange = lv_color_hex(0xFF6A2E);
+    for (int i = 0; i < 60; ++i)
+        assert((framebuffer[543 * WIDTH + 57 + i * 864 / 60].full == orange.full) == (i < lit));
+}
+static lv_color_t dial_pixel(float degrees, float radius)
+{
+    float angle = degrees * 3.14159265f / 180.0f;
+    int x = (int)lroundf(512 + radius * sinf(angle)), y = (int)lroundf(302 - radius * cosf(angle));
+    return framebuffer[y * WIDTH + x];
+}
+static int run_analog(void)
+{
+    lv_color_t orange = lv_color_hex(0xFF6A2E), white = lv_color_hex(0xECE8E0);
+    clock_ui_init(WIDTH, HEIGHT, true);
+    clock_ui_update(NULL, false, true, "en_US");
+    advance(500);
+    capture("analog-waiting.ppm");
+    assert(dial_pixel(245.6f, 80).full != white.full);
+    struct tm local = {.tm_year=126, .tm_mon=10, .tm_mday=20, .tm_wday=5,
+                       .tm_hour=20, .tm_min=11, .tm_sec=13};
+    clock_ui_status_update(4, "OVERCAST", -55);
+    clock_ui_update(&local, true, true, "en_US");
+    advance(500);
+    capture("clock-analog.ppm");
+    unsigned settled = flush_count;
+    clock_ui_update(&local, true, true, "en_US");
+    advance(100);
+    assert(flush_count == settled);
+    printf("PASS: analog unchanged time causes no redraw\n");
+    assert(framebuffer[296 * WIDTH + 507].full == orange.full);
+    assert(dial_pixel(245.6f, 80).full == white.full);   /* hour hand, 8:11:13 */
+    assert(dial_pixel(67.3f, 140).full == white.full);   /* minute hand */
+    assert(dial_pixel(0.0f, 184).full == orange.full);   /* quarter mark at 12 */
+    assert_bar(13);
+    printf("PASS: analog hands, hub and quarter marks are where expected\n");
+    local.tm_sec = 14;
+    clock_ui_update(&local, true, true, "en_US");
+    advance(100);
+    assert_bar(14);
+    local.tm_sec = 0; local.tm_min = 12;
+    clock_ui_update(&local, true, true, "en_US");
+    advance(100);
+    assert_bar(0);
+    assert(dial_pixel(246.0f, 80).full == white.full);
+    printf("PASS: analog seconds scale grows and resets at minute rollover\n");
+    local.tm_hour = 0; local.tm_min = 0; local.tm_mday = 21; local.tm_wday = 6;
+    clock_ui_update(&local, true, true, "uk_UA");
+    advance(500);
+    capture("analog-midnight-uk.ppm");
+    assert(dial_pixel(3.0f, 100).full == white.full);    /* hands at 12, beside the second hand */
+    printf("PASS: analog midnight renders\n");
+    return 0;
+}
+int main(int argc, char **argv)
 {
     lv_init();
     static lv_color_t buffer[WIDTH * 40];
@@ -68,7 +124,8 @@ int main(void)
     driver.hor_res = WIDTH; driver.ver_res = HEIGHT;
     driver.flush_cb = flush; driver.draw_buf = &draw_buffer;
     lv_disp_drv_register(&driver);
-    clock_ui_init(WIDTH, HEIGHT);
+    if (argc > 1 && strcmp(argv[1], "analog") == 0) return run_analog();
+    clock_ui_init(WIDTH, HEIGHT, false);
     clock_ui_update(NULL, false, true, "en_US");
     advance(500);
     capture("waiting.ppm");
