@@ -25,10 +25,10 @@ excludes that temporary Git metadata and verifies the actual firmware source.
 
 - make test (Python part): 40 tests passed, including the new `display.face`
   validation and the `CLOCK_FACE_ANALOG` header define.
-- Native preview: the digital checks pass unchanged; `clock_preview analog`
-  checks hand, hub and quarter-mark pixels at 20:11:13, no redraw for an
-  unchanged time, the seconds scale at 13, 14 and the minute reset, and
-  hands at local midnight.
+- Native preview: the digital checks pass unchanged. `clock_preview analog`
+  checks the rectangular dial's 12 and 3 marks, the hub and the hands at
+  20:11:13, no redraw for an unchanged time, the absence of the seconds scale
+  and counter, the minute rollover and hands at local midnight.
 - The firmware has not been built or flashed with `face = "analog"` yet.
 
 ## Screenshots

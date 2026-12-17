@@ -6,13 +6,13 @@
 #include "fonts/clock_fonts.h"
 #include "lvgl.h"
 
-enum { DIAL_X = 512, DIAL_Y = 302 };
+enum { DIAL_X = 512, DIAL_Y = 332, DIAL_HALF_W = 452, DIAL_HALF_H = 228 };
 
 static flip_digit_t *digits[4];
 static bool analog_face;
 static long previous_hand_time = -1;
 static lv_obj_t *hands[4];
-static lv_point_t hand_points[4][2], dial_points[60][2];
+static lv_point_t hand_points[4][2];
 static lv_obj_t *weekday_label, *date_label, *weather_label, *seconds_label;
 static lv_obj_t *ticks[60], *signal_bars[3];
 static bool previously_valid;
@@ -72,29 +72,51 @@ static void radial(lv_obj_t *object, lv_point_t points[2], float degrees, float 
     lv_obj_set_pos(object, left + offset_x, top + offset_y);
     lv_line_set_points(object, points, 2);
 }
+/* Distance from the dial centre to the rectangle edge along a clock angle. */
+static float dial_edge(float degrees)
+{
+    float angle = degrees * 3.14159265f / 180.0f;
+    float s = fabsf(sinf(angle)), c = fabsf(cosf(angle));
+    float across = s > 1e-6f ? DIAL_HALF_W / s : 1e9f, down = c > 1e-6f ? DIAL_HALF_H / c : 1e9f;
+    return across < down ? across : down;
+}
+/* A mark where the minute's ray meets the rectangle, perpendicular to that edge. */
+static void dial_mark(lv_obj_t *screen, int minute, int length, int width, unsigned color)
+{
+    float degrees = minute * 6.0f, angle = degrees * 3.14159265f / 180.0f;
+    float s = sinf(angle), c = cosf(angle), edge = dial_edge(degrees);
+    int x = (int)lroundf(DIAL_X + edge * s), y = (int)lroundf(DIAL_Y - edge * c);
+    bool side = fabsf(s) > 1e-6f && DIAL_HALF_W / fabsf(s) <= edge + 1e-3f;
+    if (side) rectangle(screen, s > 0 ? x - length : x, y - width / 2, length, width, color);
+    else rectangle(screen, x - width / 2, c > 0 ? y : y - length, width, length, color);
+}
 static void analog_init(lv_obj_t *screen)
 {
     for (int i = 0; i < 60; ++i) {
-        bool quarter = i % 15 == 0, major = i % 5 == 0;
-        lv_obj_t *tick = segment(screen, quarter ? 8 : major ? 6 : 3,
-                                 quarter ? 0xFF6A2E : major ? 0xECE8E0 : 0x3A3936, false);
-        radial(tick, dial_points[i], i * 6.0f, quarter ? 168 : major ? 176 : 190, 200);
+        if (i % 15 == 0) dial_mark(screen, i, 34, 8, 0xFF6A2E);
+        else if (i % 5 == 0) dial_mark(screen, i, 26, 6, 0xECE8E0);
+        else dial_mark(screen, i, 12, 3, 0x3A3936);
     }
     static const char *const numerals[] = {"12", "3", "6", "9"};
     for (int i = 0; i < 4; ++i) {
-        lv_obj_t *numeral = label(screen, 0, 0, 0x7C7A76);
+        lv_obj_t *numeral = lv_label_create(screen);
         lv_label_set_text(numeral, numerals[i]);
-        float angle = i * 3.14159265f / 2.0f;
-        lv_obj_align(numeral, LV_ALIGN_CENTER, (int)lroundf(146 * sinf(angle)),
-                     DIAL_Y - 300 - (int)lroundf(146 * cosf(angle)));
+        lv_obj_set_style_text_font(numeral, &clock_dial_72, 0);
+        lv_obj_set_style_text_color(numeral, lv_color_hex(0x7C7A76), 0);
+        float degrees = i * 90.0f, angle = degrees * 3.14159265f / 180.0f;
+        float radius = dial_edge(degrees) - (i % 2 == 0 ? 72 : 70);
+        lv_obj_align(numeral, LV_ALIGN_CENTER, DIAL_X - 512 + (int)lroundf(radius * sinf(angle)),
+                     DIAL_Y - 300 - (int)lroundf(radius * cosf(angle)));
     }
-    hands[0] = segment(screen, 14, 0xECE8E0, true);
-    hands[1] = segment(screen, 8, 0xECE8E0, true);
+    hands[0] = segment(screen, 16, 0xECE8E0, true);
+    hands[1] = segment(screen, 9, 0xECE8E0, true);
     hands[2] = segment(screen, 3, 0xFF6A2E, false);
-    hands[3] = segment(screen, 8, 0xFF6A2E, false);
-    rectangle(screen, DIAL_X - 9, DIAL_Y - 9, 18, 18, 0xFF6A2E);
+    hands[3] = segment(screen, 9, 0xFF6A2E, false);
+    rectangle(screen, DIAL_X - 10, DIAL_Y - 10, 20, 20, 0xFF6A2E);
     rectangle(screen, DIAL_X - 3, DIAL_Y - 3, 6, 6, 0x0B0B0C);
 }
+/* Minute and second hands reach almost to the marks in every direction; the
+ * hour hand scales with the edge distance too, so the three keep proportion. */
 static void analog_update(const struct tm *local_time, bool valid)
 {
     for (int i = 0; i < 4; ++i) {
@@ -105,10 +127,11 @@ static void analog_update(const struct tm *local_time, bool valid)
     float second = local_time->tm_sec;
     float minute = local_time->tm_min + second / 60.0f;
     float hour = local_time->tm_hour % 12 + minute / 60.0f;
-    radial(hands[0], hand_points[0], hour * 30.0f, -22, 108);
-    radial(hands[1], hand_points[1], minute * 6.0f, -26, 172);
-    radial(hands[2], hand_points[2], second * 6.0f, -40, 182);
-    radial(hands[3], hand_points[3], second * 6.0f, -32, -52);
+    float hour_deg = hour * 30.0f, minute_deg = minute * 6.0f, second_deg = second * 6.0f;
+    radial(hands[0], hand_points[0], hour_deg, -24, (dial_edge(hour_deg) - 40) * 0.58f);
+    radial(hands[1], hand_points[1], minute_deg, -28, dial_edge(minute_deg) - 44);
+    radial(hands[2], hand_points[2], second_deg, -44, dial_edge(second_deg) - 6);
+    radial(hands[3], hand_points[3], second_deg, -34, -58);
 }
 void clock_ui_init(int width, int height, bool analog)
 {
@@ -137,13 +160,15 @@ void clock_ui_init(int width, int height, bool analog)
     weather_label = label(screen, 700, 44, 0x7C7A76);
     for (int i = 0; i < 3; ++i)
         signal_bars[i] = rectangle(screen, 950 + i * 7, 58 - i * 5, 4, 7 + i * 5, 0x29292B);
-    for (int i = 0; i < 60; ++i) {
-        int h = i % 5 == 0 ? 20 : 11;
-        ticks[i] = rectangle(screen, 56 + i * 864 / 60, 548 - h, 3, h, 0x29292B);
-        lv_obj_set_style_radius(ticks[i], 1, 0);
+    if (!analog) {
+        for (int i = 0; i < 60; ++i) {
+            int h = i % 5 == 0 ? 20 : 11;
+            ticks[i] = rectangle(screen, 56 + i * 864 / 60, 548 - h, 3, h, 0x29292B);
+            lv_obj_set_style_radius(ticks[i], 1, 0);
+        }
+        seconds_label = label(screen, 945, 524, 0xFF6A2E);
+        lv_label_set_text(seconds_label, "--");
     }
-    seconds_label = label(screen, 945, 524, 0xFF6A2E);
-    lv_label_set_text(seconds_label, "--");
     clock_ui_status_update(0, NULL, -127);
 }
 void clock_ui_status_update(int temperature, const char *condition, int rssi)
@@ -195,7 +220,7 @@ void clock_ui_update(const struct tm *local_time, bool valid, bool format_24h, c
         analog_update(local_time, valid);
         previous_hand_time = hand_time;
     }
-    if (second != previous_second) {
+    if (!analog_face && second != previous_second) {
         char text[4] = "--";
         if (valid) snprintf(text, sizeof(text), "%02d", second);
         lv_label_set_text(seconds_label, text);

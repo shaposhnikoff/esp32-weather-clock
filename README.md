@@ -34,7 +34,7 @@
 ## Features
 
 - Large HH:MM digits (Barlow Condensed Light, 448 px) with a fixed orange colon.
-- Optional analog face (`face = "analog"`): hour, minute and orange second hands over a 60-mark dial in the same palette; the header and seconds scale stay the same.
+- Optional analog face (`face = "analog"`): a rectangular dial across the whole screen below the top row, with hour, minute and orange second hands in the same palette. The bottom seconds scale and counter are not shown.
 - 60-mark seconds scale: at second N exactly N marks are orange, and the scale clears at :00. A separate seconds counter sits on the right.
 - Localized weekday and date: Russian, Ukrainian or English.
 - Current temperature and weather description from [Open-Meteo](https://open-meteo.com/) (descriptions are in English).

@@ -58,21 +58,16 @@ static void capture(const char *name)
     }
 }
 
-static void assert_bar(int lit)
-{
-    lv_color_t orange = lv_color_hex(0xFF6A2E);
-    for (int i = 0; i < 60; ++i)
-        assert((framebuffer[543 * WIDTH + 57 + i * 864 / 60].full == orange.full) == (i < lit));
-}
 static lv_color_t dial_pixel(float degrees, float radius)
 {
     float angle = degrees * 3.14159265f / 180.0f;
-    int x = (int)lroundf(512 + radius * sinf(angle)), y = (int)lroundf(302 - radius * cosf(angle));
+    int x = (int)lroundf(512 + radius * sinf(angle)), y = (int)lroundf(332 - radius * cosf(angle));
     return framebuffer[y * WIDTH + x];
 }
 static int run_analog(void)
 {
     lv_color_t orange = lv_color_hex(0xFF6A2E), white = lv_color_hex(0xECE8E0);
+    lv_color_t background = lv_color_hex(0x0B0B0C);
     clock_ui_init(WIDTH, HEIGHT, true);
     clock_ui_update(NULL, false, true, "en_US");
     advance(500);
@@ -89,22 +84,25 @@ static int run_analog(void)
     advance(100);
     assert(flush_count == settled);
     printf("PASS: analog unchanged time causes no redraw\n");
-    assert(framebuffer[296 * WIDTH + 507].full == orange.full);
-    assert(dial_pixel(245.6f, 80).full == white.full);   /* hour hand, 8:11:13 */
-    assert(dial_pixel(67.3f, 140).full == white.full);   /* minute hand */
-    assert(dial_pixel(0.0f, 184).full == orange.full);   /* quarter mark at 12 */
-    assert_bar(13);
-    printf("PASS: analog hands, hub and quarter marks are where expected\n");
+    assert(framebuffer[326 * WIDTH + 507].full == orange.full);  /* hub */
+    assert(dial_pixel(245.6f, 80).full == white.full);           /* hour hand, 8:11:13 */
+    assert(dial_pixel(67.3f, 300).full == white.full);           /* long minute hand */
+    assert(framebuffer[120 * WIDTH + 512].full == orange.full);  /* 12 mark, top edge */
+    assert(framebuffer[332 * WIDTH + 950].full == orange.full);  /* 3 mark, right edge */
+    printf("PASS: rectangular dial marks, hub and hands are where expected\n");
+    for (int i = 0; i < 60; ++i)
+        assert(framebuffer[543 * WIDTH + 57 + i * 864 / 60].full != orange.full);
+    assert(framebuffer[545 * WIDTH + 960].full == background.full);
+    printf("PASS: analog face has no seconds scale or counter\n");
     local.tm_sec = 14;
     clock_ui_update(&local, true, true, "en_US");
     advance(100);
-    assert_bar(14);
+    assert(flush_count > settled);
     local.tm_sec = 0; local.tm_min = 12;
     clock_ui_update(&local, true, true, "en_US");
     advance(100);
-    assert_bar(0);
     assert(dial_pixel(246.0f, 80).full == white.full);
-    printf("PASS: analog seconds scale grows and resets at minute rollover\n");
+    printf("PASS: analog hands follow seconds and the minute rollover\n");
     local.tm_hour = 0; local.tm_min = 0; local.tm_mday = 21; local.tm_wday = 6;
     clock_ui_update(&local, true, true, "uk_UA");
     advance(500);

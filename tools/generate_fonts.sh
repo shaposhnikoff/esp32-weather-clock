@@ -18,6 +18,9 @@ tar -xzf .pio/font-tool/fontsource-barlow-condensed-5.2.5.tgz -C .pio/font-tool/
 npx --yes lv_font_conv@1.5.3 --size 448 --bpp 4 --format lvgl --no-compress --no-kerning \
   --font .pio/font-tool/barlow/package/files/barlow-condensed-latin-300-normal.woff \
   --symbols '0123456789-' --output src/fonts/clock_digits_448.c
+npx --yes lv_font_conv@1.5.3 --size 72 --bpp 4 --format lvgl --no-compress --no-kerning \
+  --font .pio/font-tool/barlow/package/files/barlow-condensed-latin-300-normal.woff \
+  --symbols '12369' --output src/fonts/clock_dial_72.c
 # Preserve the bundled upstream Barlow OFL notice; the package's generic
 # LICENSE omits the Barlow authorship notice.
 node -e '
