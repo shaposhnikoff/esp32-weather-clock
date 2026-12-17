@@ -72,9 +72,10 @@ class TimeConfig(ConfigModel):
 
 
 class DisplayConfig(ConfigModel):
-    """Fixed application brightness."""
+    """Fixed application brightness and clock face."""
 
     brightness: Annotated[int, Field(ge=0, le=100)]
+    face: Literal["digital", "analog"] = "digital"
 
 
 class WeatherConfig(ConfigModel):
@@ -125,6 +126,7 @@ def render_header(config: ClockConfig) -> str:
             f"#define CLOCK_FORMAT_24H {int(config.time.format == '24h')}",
             f"#define CLOCK_LOCALE {c_string(config.time.locale)}",
             f"#define CLOCK_BRIGHTNESS {config.display.brightness}",
+            f"#define CLOCK_FACE_ANALOG {int(config.display.face == 'analog')}",
             f"#define CLOCK_WEATHER_LATITUDE {config.weather.latitude:.6f}",
             f"#define CLOCK_WEATHER_LONGITUDE {config.weather.longitude:.6f}",
             f"#define CLOCK_WEATHER_UPDATE_SECONDS {config.weather.update_seconds}",

@@ -34,6 +34,7 @@
 ## Features
 
 - Large HH:MM digits (Barlow Condensed Light, 448 px) with a fixed orange colon.
+- Optional analog face (`face = "analog"`): hour, minute and orange second hands over a 60-mark dial in the same palette; the header and seconds scale stay the same.
 - 60-mark seconds scale: at second N exactly N marks are orange, and the scale clears at :00. A separate seconds counter sits on the right.
 - Localized weekday and date: Russian, Ukrainian or English.
 - Current temperature and weather description from [Open-Meteo](https://open-meteo.com/) (descriptions are in English).
@@ -51,6 +52,9 @@
   <tr>
     <td align="center"><img src="docs/screenshots/flip-upper.png" alt="Hour flip, upper phase" width="400"><br><sub>Hour flip, upper phase</sub></td>
     <td align="center"><img src="docs/screenshots/flip-lower.png" alt="Hour flip, lower phase" width="400"><br><sub>Hour flip, lower phase</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/clock-analog.png" alt="Analog face" width="400"><br><sub>Analog face (<code>face = "analog"</code>)</sub></td>
   </tr>
 </table>
 
@@ -103,7 +107,7 @@ All application parameters live in `clock.config.toml` (start from [clock.config
 | `time` | `ntp_servers`: 1..3 hosts; `sync_interval_seconds`: 60..86400 |
 | `time` | `timezone`: `Europe/Kyiv`, `Etc/UTC` or `UTC`; `format`: `24h` or `12h` |
 | `time` | `locale`: `ru_RU`, `uk_UA` or `en_US`; controls weekday and month text |
-| `display` | `brightness`: integer 0..100; no automatic screen timeout |
+| `display` | `brightness`: integer 0..100; no automatic screen timeout. `face`: `digital` (default) or `analog` |
 | `weather` | `latitude`: -90..90; `longitude`: -180..180 |
 | `weather` | `update_seconds`: 60..86400; `request_timeout_ms`: 1000..60000 |
 | `weather` | `stale_after_seconds`: 60..604800 |

@@ -56,7 +56,7 @@ void app_main(void)
     esp_timer_handle_t tick_timer;
     ESP_ERROR_CHECK(esp_timer_create(&tick_args, &tick_timer));
     ESP_ERROR_CHECK(esp_timer_start_periodic(tick_timer, 2000));
-    clock_ui_init(board_width(), board_height());
+    clock_ui_init(board_width(), board_height(), CLOCK_FACE_ANALOG);
     clock_ui_update(NULL, false, CLOCK_FORMAT_24H, CLOCK_LOCALE);
     network_time_start();
     clock_weather_start();

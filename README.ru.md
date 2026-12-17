@@ -34,6 +34,7 @@
 ## Возможности
 
 - Крупные цифры ЧЧ:ММ (Barlow Condensed Light, 448 px) и неподвижное оранжевое двоеточие.
+- Аналоговый циферблат по выбору (`face = "analog"`): часовая, минутная и оранжевая секундная стрелки на шкале из 60 делений в той же палитре; верхняя строка и шкала секунд остаются прежними.
 - Шкала из 60 делений: на секунде N ровно N делений оранжевые, на :00 шкала очищается. Справа отдельный счётчик секунд.
 - День недели и дата на русском, украинском или английском.
 - Текущая температура и описание погоды от [Open-Meteo](https://open-meteo.com/) (описания на английском).
@@ -51,6 +52,9 @@
   <tr>
     <td align="center"><img src="docs/screenshots/flip-upper.png" alt="Перелистывание часа, верхняя фаза" width="400"><br><sub>Перелистывание часа, верхняя фаза</sub></td>
     <td align="center"><img src="docs/screenshots/flip-lower.png" alt="Перелистывание часа, нижняя фаза" width="400"><br><sub>Перелистывание часа, нижняя фаза</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/clock-analog.png" alt="Аналоговый циферблат" width="400"><br><sub>Аналоговый циферблат (<code>face = "analog"</code>)</sub></td>
   </tr>
 </table>
 
@@ -103,7 +107,7 @@ make monitor PORT=/dev/cu.usbmodem21211201
 | `time` | `ntp_servers`: 1..3 хоста; `sync_interval_seconds`: 60..86400 |
 | `time` | `timezone`: `Europe/Kyiv`, `Etc/UTC` или `UTC`; `format`: `24h` или `12h` |
 | `time` | `locale`: `ru_RU`, `uk_UA` или `en_US`; язык дня недели и месяца |
-| `display` | `brightness`: целое 0..100; автоматического отключения экрана нет |
+| `display` | `brightness`: целое 0..100; автоматического отключения экрана нет. `face`: `digital` (по умолчанию) или `analog` |
 | `weather` | `latitude`: -90..90; `longitude`: -180..180 |
 | `weather` | `update_seconds`: 60..86400; `request_timeout_ms`: 1000..60000 |
 | `weather` | `stale_after_seconds`: 60..604800 |

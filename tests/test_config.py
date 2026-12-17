@@ -31,6 +31,7 @@ EXAMPLE = (ROOT / "clock.config.example.toml").read_text()
             "time.sync_interval_seconds",
         ),
         ('format = "24h"', 'format = "25h"', "time.format"),
+        ('face = "digital"', 'face = "dial"', "display.face"),
         ('locale = "ru_RU"', 'locale = "xx_XX"', "time.locale"),
         ("brightness = 80", "brightnes = 80", "display"),
         ("brightness = 80", "brightness = 80\nbrightnes = 20", "display.brightnes"),
@@ -118,6 +119,7 @@ def test_header_changes_only_when_configuration_changes(tmp_path: Path) -> None:
     write_header(load_config(config_path), header)
     assert header.read_bytes() != original
     assert b"#define CLOCK_BRIGHTNESS 37" in header.read_bytes()
+    assert b"#define CLOCK_FACE_ANALOG 0" in header.read_bytes()
     assert header.stat().st_mode & 0o777 == 0o600
 
 
@@ -184,3 +186,11 @@ def test_invalid_weather_parameters_are_rejected(tmp_path: Path, before: str, af
     result = CliRunner().invoke(app, ["validate", str(config)])
     assert result.exit_code == 2
     assert "weather." in result.output
+
+
+def test_face_selects_analog_and_defaults_to_digital(tmp_path: Path) -> None:
+    config = tmp_path / "clock.toml"
+    config.write_text(EXAMPLE.replace('face = "digital"', 'face = "analog"'))
+    assert "#define CLOCK_FACE_ANALOG 1" in render_header(load_config(config))
+    config.write_text(EXAMPLE.replace('face = "digital" # digital or analog\n', ""))
+    assert "#define CLOCK_FACE_ANALOG 0" in render_header(load_config(config))

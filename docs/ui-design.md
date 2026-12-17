@@ -36,3 +36,25 @@ English; weather descriptions use English. Twelve-hour mode shows 01..12.
 
 Native captures use deterministic fixture data, not device photos. Physical
 panel behavior, backlight brightness and animation smoothness require the board.
+
+# Analog face
+
+Selected with `face = "analog"` in `[display]`; `digital` stays the default.
+The top row, the 60-mark seconds scale and the second counter are shared
+with the digital face and behave the same way.
+
+The dial is centred at x=512, y=302 with a 200-pixel outer radius. Minute
+marks are 3 px wide and 10 px long in #3A3936, hour marks 6 x 24 px in
+#ECE8E0, and the 12/3/6/9 marks 8 x 32 px in the accent colour. The numerals
+12, 3, 6 and 9 use the 32-size label font in the secondary colour at a
+146-pixel radius.
+
+Hands are LVGL lines whose objects are re-placed on their own bounding box,
+so a tick only redraws the area the hand covers. Hour hand: 14 px, rounded,
+from -22 to 108 px. Minute hand: 8 px, rounded, from -26 to 172 px. Both
+are #ECE8E0 and move continuously (the minute hand by 0.1 degree per second).
+The second hand is a 3 px accent line from -40 to 182 px with an 8 px
+counterweight from -32 to -52 px; it jumps once per second. The hub is an
+18 x 18 accent square with a 6 x 6 background-coloured centre, echoing the
+digital colon. Hands are hidden until NTP time arrives. The face ignores the
+12/24-hour setting.

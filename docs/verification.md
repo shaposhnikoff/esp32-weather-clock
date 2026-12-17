@@ -21,6 +21,16 @@ Before the first local Git commit, a root build encountered ESP-IDF's Git-ref
 lookup for the unborn main branch. The successful clean source-copy build
 excludes that temporary Git metadata and verifies the actual firmware source.
 
+## Analog face option, December 17, 2026
+
+- make test (Python part): 40 tests passed, including the new `display.face`
+  validation and the `CLOCK_FACE_ANALOG` header define.
+- Native preview: the digital checks pass unchanged; `clock_preview analog`
+  checks hand, hub and quarter-mark pixels at 20:11:13, no redraw for an
+  unchanged time, the seconds scale at 13, 14 and the minute reset, and
+  hands at local midnight.
+- The firmware has not been built or flashed with `face = "analog"` yet.
+
 ## Screenshots
 
 All images are deterministic captures of the actual LVGL software renderer
