@@ -40,21 +40,26 @@ panel behavior, backlight brightness and animation smoothness require the board.
 # Analog face
 
 Selected with `face = "analog"` in `[display]`; `digital` stays the default.
-The top row, the 60-mark seconds scale and the second counter are shared
-with the digital face and behave the same way.
+The top row is shared with the digital face. The bottom seconds scale and
+the second counter are not created in this mode.
 
-The dial is centred at x=512, y=302 with a 200-pixel outer radius. Minute
-marks are 3 px wide and 10 px long in #3A3936, hour marks 6 x 24 px in
-#ECE8E0, and the 12/3/6/9 marks 8 x 32 px in the accent colour. The numerals
-12, 3, 6 and 9 use the 32-size label font in the secondary colour at a
-146-pixel radius.
+The dial is a rectangle centred at x=512, y=332 with half-extents 452 x 228,
+so it spans x=60..964 and y=104..560. Each minute's mark sits where that
+minute's ray from the centre meets the rectangle and is drawn perpendicular
+to that edge: minute marks 3 x 12 px in #3A3936, hour marks 6 x 26 px in
+#ECE8E0, and the 12/3/6/9 marks 8 x 34 px in the accent colour. The numerals
+12, 3, 6 and 9 use Barlow Condensed Light at size 72 (`clock_dial_72`, only
+the glyphs 1, 2, 3, 6 and 9) in the secondary colour, 72 px (12, 6) or 70 px
+(3, 9) inside the edge along their ray.
 
-Hands are LVGL lines whose objects are re-placed on their own bounding box,
-so a tick only redraws the area the hand covers. Hour hand: 14 px, rounded,
-from -22 to 108 px. Minute hand: 8 px, rounded, from -26 to 172 px. Both
-are #ECE8E0 and move continuously (the minute hand by 0.1 degree per second).
-The second hand is a 3 px accent line from -40 to 182 px with an 8 px
-counterweight from -32 to -52 px; it jumps once per second. The hub is an
-18 x 18 accent square with a 6 x 6 background-coloured centre, echoing the
-digital colon. Hands are hidden until NTP time arrives. The face ignores the
+Hand length follows the edge distance `e` along the hand's angle, so the
+hands keep reaching towards the marks on the wide dial. Hour hand: 16 px,
+rounded, from -24 to 0.58 * (e - 40). Minute hand: 9 px, rounded, from -28
+to e - 44. Both are #ECE8E0 and move continuously. Second hand: 3 px accent
+line from -44 to e - 6, with a 9 px counterweight from -34 to -58; it jumps
+once per second. Hands are LVGL lines re-placed on their own bounding box,
+so a tick only redraws the area a hand covers. The hub is a 20 x 20 accent
+square with a 6 x 6 background-coloured centre, echoing the digital colon.
+Hands are hidden until NTP time arrives, and they update on any change of
+the displayed time, not only on a new second. The face ignores the
 12/24-hour setting.
