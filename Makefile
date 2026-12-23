@@ -33,10 +33,10 @@ test:
 	$(MAKE) test-words
 	$(MAKE) test-settings
 test-network:
-	uv run python -m tools.clockctl generate clock.config.example.toml .pio/generated/clock_config.h
 	mkdir -p .pio/native
+	uv run python -m tools.clockctl generate clock.config.example.toml .pio/native/clock_config.h
 	$(CC) -std=c11 -D_POSIX_C_SOURCE=200809L -Dtime=simulated_time -Wall -Wextra -Werror \
-	  -Itests/native/include -Isrc -I.pio/generated \
+	  -Itests/native/include -Isrc -I.pio/native \
 	  tests/native/network_test.c src/network_time.c -o .pio/native/network_test
 	.pio/native/network_test
 test-weather:
