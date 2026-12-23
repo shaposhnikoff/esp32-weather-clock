@@ -155,6 +155,16 @@ def test_invalid_cli_is_rejected_in_real_process(tmp_path: Path) -> None:
     assert b"display.brightness" in result.stderr
 
 
+def test_web_build_reads_settings_from_flash(tmp_path: Path) -> None:
+    header = tmp_path / "clock_config.h"
+    arguments = ["generate", str(ROOT / "clock.config.example.toml"), str(header)]
+
+    assert CliRunner().invoke(app, arguments).exit_code == 0
+    assert "#define CLOCK_WEB_BUILD 0\n" in header.read_text()
+    assert CliRunner().invoke(app, arguments, env={"CLOCK_WEB": "1"}).exit_code == 0
+    assert "#define CLOCK_WEB_BUILD 1\n" in header.read_text()
+
+
 def test_configuration_is_immutable() -> None:
     config = load_config(ROOT / "clock.config.example.toml")
 

@@ -14,6 +14,8 @@
 
 static portMUX_TYPE weather_lock = portMUX_INITIALIZER_UNLOCKED;
 static clock_weather_t latest;
+static double weather_latitude;
+static double weather_longitude;
 typedef struct { char json[4096]; size_t used; bool overflow; } response_t;
 
 static esp_err_t receive(esp_http_client_event_t *event)
@@ -37,7 +39,7 @@ static bool fetch(clock_weather_t *result)
     snprintf(url, sizeof(url),
         "https://api.open-meteo.com/v1/forecast?latitude=%.6f&longitude=%.6f"
         "&current=temperature_2m,weather_code&timeformat=unixtime&timezone=UTC",
-        CLOCK_WEATHER_LATITUDE, CLOCK_WEATHER_LONGITUDE);
+        weather_latitude, weather_longitude);
     response_t response = {0};
     esp_http_client_config_t config = {
         .url = url, .timeout_ms = CLOCK_WEATHER_TIMEOUT_MS,
@@ -78,8 +80,10 @@ static void weather_worker(void *argument)
     }
 }
 
-void clock_weather_start(void)
+void clock_weather_start(double latitude, double longitude)
 {
+    weather_latitude = latitude;
+    weather_longitude = longitude;
     assert(xTaskCreate(weather_worker, "weather", 12288, NULL, 3, NULL) == pdPASS);
 }
 

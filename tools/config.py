@@ -113,7 +113,7 @@ def c_string(value: str) -> str:
     return '"' + "".join(f"\\{byte:03o}" for byte in value.encode("utf-8")) + '"'
 
 
-def render_header(config: ClockConfig) -> str:
+def render_header(config: ClockConfig, web: bool = False) -> str:
     """Render compile-time constants without mutable configuration storage."""
     servers = ", ".join(c_string(server) for server in config.time.ntp_servers)
     return "\n".join(
@@ -121,6 +121,7 @@ def render_header(config: ClockConfig) -> str:
             "/* Generated from deployment TOML. Contains credentials. Do not commit. */",
             "#pragma once",
             "#define CLOCK_BOARD_5B 1",
+            f"#define CLOCK_WEB_BUILD {int(web)}",
             f"#define CLOCK_WIFI_SSID {c_string(config.wifi.ssid)}",
             f"#define CLOCK_WIFI_PASSWORD {c_string(config.wifi.password.get_secret_value())}",
             f"#define CLOCK_NTP_SERVERS {{{servers}}}",
@@ -141,9 +142,9 @@ def render_header(config: ClockConfig) -> str:
     )
 
 
-def write_header(config: ClockConfig, destination: Path) -> bool:
+def write_header(config: ClockConfig, destination: Path, web: bool = False) -> bool:
     """Atomically replace changed headers, retaining timestamps for unchanged input."""
-    content = render_header(config)
+    content = render_header(config, web)
     if destination.exists() and destination.read_text() == content:
         return False
     destination.parent.mkdir(parents=True, exist_ok=True)

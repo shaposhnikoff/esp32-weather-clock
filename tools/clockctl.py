@@ -44,12 +44,16 @@ def pio_run(config_path: Path, upload_port: str | None = None) -> None:
         if upload_port is None:
             subprocess.run(
                 ["/usr/bin/env", "pio", "run", "-e", "waveshare-clock"],
-                env=environment, cwd=ROOT, check=True,
+                env=environment,
+                cwd=ROOT,
+                check=True,
             )
         else:
             subprocess.run(
                 ["/usr/bin/env", "pio", "run", "-e", "waveshare-clock", "-t", "upload"],
-                env=environment, cwd=ROOT, check=True,
+                env=environment,
+                cwd=ROOT,
+                check=True,
             )
     except FileNotFoundError:
         typer.echo("platformio: pio is not installed or not on PATH", err=True)
@@ -66,10 +70,17 @@ def validate(config: Path) -> None:
 
 
 @app.command()
-def generate(config: Path, destination: Path) -> None:
+def generate(
+    config: Path,
+    destination: Path,
+    web: Annotated[
+        bool,
+        typer.Option(envvar="CLOCK_WEB", help="Read Wi-Fi and settings from flash instead."),
+    ] = False,
+) -> None:
     """Generate the private C header used by the PlatformIO pre-build hook."""
     parsed = checked_config(config)
-    write_header(parsed, destination)
+    write_header(parsed, destination, web)
     typer.echo("Read-only firmware configuration generated.")
 
 

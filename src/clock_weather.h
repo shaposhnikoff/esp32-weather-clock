@@ -11,5 +11,5 @@ typedef struct {
 
 bool clock_weather_parse(const char *json, clock_weather_t *result);
 const char *clock_weather_condition(int code);
-void clock_weather_start(void);
+void clock_weather_start(double latitude, double longitude);
 clock_weather_t clock_weather_read(void);

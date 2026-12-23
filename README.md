@@ -102,6 +102,18 @@ Run `make help` for the full list of targets. `CONFIG=path/to/file.toml` selects
 > [!WARNING]
 > Build outputs contain your Wi-Fi credentials. Never publish your private TOML, generated headers, firmware images or flash dumps.
 
+## Flash from the browser
+
+Open [https://shaposhnikoff.github.io/esp32-weather-clock/](https://shaposhnikoff.github.io/esp32-weather-clock/) in Chrome or Edge on a computer, connect the board over USB, enter the Wi-Fi and clock settings and press the button. Nothing needs to be installed.
+
+The settings go from the page straight to the board, into a separate `config` partition. They are not sent anywhere, and the published firmware contains no passwords. Anyone with physical access to the board can read them from its flash.
+
+The page configures Wi-Fi, the 12/24-hour format, language, clock face, brightness and the weather coordinates. NTP servers, sync interval, timezone and the weather polling policy stay compiled in from `clock.config.example.toml`.
+
+The page is built by GitHub Actions on every push to `main`. It is published only after Pages is turned on once: **Settings → Pages → Source: GitHub Actions**. Every build also has a `web-flasher` artifact with the same page. To run it locally, unpack it and serve the folder on `localhost`; browsers do not allow USB access from a file.
+
+To build the page yourself, run `make web` and `make web-serve` (needs Node.js 22).
+
 ## Configuration
 
 All application parameters live in `clock.config.toml` (start from [clock.config.example.toml](clock.config.example.toml)). Validation runs before build and upload. Any change needs a rebuild and upload.
